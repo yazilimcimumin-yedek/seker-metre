@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useCallback } from 'react';
 import {
   View,
   Text,
@@ -7,9 +7,16 @@ import {
   ScrollView,
   StatusBar,
 } from 'react-native';
-import { useRouter, useLocalSearchParams, Stack } from 'expo-router';
+import { useRouter, useLocalSearchParams, Stack, useFocusEffect } from 'expo-router';
 import { categories } from '../data/foodData';
-import { getFoodsByCategory } from '../data/storageHelper';
+import { getFoodsByCategory, getFavoriteIds, toggleFavoriteFood } from '../data/storageHelper';
+
+const GI_FILTERS = [
+  { id: 'all', label: 'Tümü' },
+  { id: 'low', label: 'Düşük Gİ (≤55)' },
+  { id: 'medium', label: 'Orta Gİ (56-69)' },
+  { id: 'high', label: 'Yüksek Gİ (70+)' },
+];
 
 export default function CategoryScreen() {
   const router = useRouter();
@@ -17,16 +24,41 @@ export default function CategoryScreen() {
   const { categoryId } = params;
 
   const [foods, setFoods] = useState([]);
+  const [favoriteIds, setFavoriteIds] = useState([]);
+  const [giFilter, setGiFilter] = useState('all');
   const category = categories.find(cat => cat.id === categoryId);
 
-  useEffect(() => {
-    loadFoods();
-  }, [categoryId]);
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+      const loadFoods = async () => {
+        const [loadedFoods, favs] = await Promise.all([
+          getFoodsByCategory(categoryId),
+          getFavoriteIds(),
+        ]);
+        if (active) {
+          setFoods(loadedFoods);
+          setFavoriteIds(favs);
+        }
+      };
+      loadFoods();
+      return () => {
+        active = false;
+      };
+    }, [categoryId])
+  );
 
-  const loadFoods = async () => {
-    const loadedFoods = await getFoodsByCategory(categoryId);
-    setFoods(loadedFoods);
+  const handleToggleFavorite = async (foodId) => {
+    const result = await toggleFavoriteFood(foodId);
+    setFavoriteIds(result.favoriteIds);
   };
+
+  const filteredFoods = foods.filter((food) => {
+    if (giFilter === 'low') return food.glisemik_indeks <= 55;
+    if (giFilter === 'medium') return food.glisemik_indeks >= 56 && food.glisemik_indeks <= 69;
+    if (giFilter === 'high') return food.glisemik_indeks >= 70;
+    return true;
+  });
 
   const getStatusColor = (durum) => {
     switch (durum) {
@@ -76,46 +108,87 @@ export default function CategoryScreen() {
         <View style={[styles.categoryHeader, { backgroundColor: category?.color }]}>
           <Text style={styles.categoryIcon}>{category?.icon}</Text>
           <Text style={styles.categoryTitle}>{category?.name}</Text>
-          <Text style={styles.itemCount}>{foods.length} Ürün</Text>
+          <Text style={styles.itemCount}>{filteredFoods.length} / {foods.length} Ürün</Text>
+        </View>
+
+        {/* Gİ Filtre Çipleri */}
+        <View style={styles.filterWrapper}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.filterScroll}
+          >
+            {GI_FILTERS.map((filter) => {
+              const active = giFilter === filter.id;
+              return (
+                <TouchableOpacity
+                  key={filter.id}
+                  style={[styles.filterChip, active && styles.filterChipActive]}
+                  onPress={() => setGiFilter(filter.id)}
+                  activeOpacity={0.75}
+                >
+                  <Text style={[styles.filterText, active && styles.filterTextActive]}>
+                    {filter.label}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+          </ScrollView>
         </View>
 
         {/* Gıda Listesi */}
         <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
-          {foods.map((food) => (
-            <TouchableOpacity
-              key={food.id}
-              style={styles.foodCard}
-              onPress={() => router.push({
-                pathname: '/detail',
-                params: { foodId: food.id }
-              })}
-              activeOpacity={0.7}
-            >
-              <View style={styles.foodHeader}>
-                <View style={styles.foodTitleContainer}>
-                  <Text style={styles.foodName}>{food.isim}</Text>
-                  <Text style={styles.foodPortion}>{food.porsiyon}</Text>
-                </View>
-                <Text style={styles.statusIcon}>{getStatusIcon(food.durum)}</Text>
-              </View>
+          {filteredFoods.length === 0 ? (
+            <View style={styles.emptyCard}>
+              <Text style={styles.emptyText}>Bu Gİ aralığında ürün bulunamadı.</Text>
+            </View>
+          ) : (
+            filteredFoods.map((food) => {
+              const isFav = favoriteIds.includes(food.id);
+              return (
+                <TouchableOpacity
+                  key={food.id}
+                  style={styles.foodCard}
+                  onPress={() => router.push({
+                    pathname: '/detail',
+                    params: { foodId: food.id }
+                  })}
+                  activeOpacity={0.7}
+                >
+                  <View style={styles.foodHeader}>
+                    <View style={styles.foodTitleContainer}>
+                      <Text style={styles.foodName}>{food.isim}</Text>
+                      <Text style={styles.foodPortion}>{food.porsiyon}</Text>
+                    </View>
+                    <TouchableOpacity
+                      onPress={() => handleToggleFavorite(food.id)}
+                      style={styles.favButton}
+                      hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                    >
+                      <Text style={styles.favIcon}>{isFav ? '❤️' : '🤍'}</Text>
+                    </TouchableOpacity>
+                    <Text style={styles.statusIcon}>{getStatusIcon(food.durum)}</Text>
+                  </View>
 
-              <View style={styles.foodInfo}>
-                <View style={styles.infoItem}>
-                  <Text style={styles.infoLabel}>Şeker</Text>
-                  <Text style={styles.infoValue}>{food.seker_orani}</Text>
-                </View>
-                <View style={styles.divider} />
-                <View style={styles.infoItem}>
-                  <Text style={styles.infoLabel}>Gİ</Text>
-                  <Text style={styles.infoValue}>{food.glisemik_indeks}</Text>
-                </View>
-              </View>
+                  <View style={styles.foodInfo}>
+                    <View style={styles.infoItem}>
+                      <Text style={styles.infoLabel}>Şeker</Text>
+                      <Text style={styles.infoValue}>{food.seker_orani}</Text>
+                    </View>
+                    <View style={styles.divider} />
+                    <View style={styles.infoItem}>
+                      <Text style={styles.infoLabel}>Gİ</Text>
+                      <Text style={styles.infoValue}>{food.glisemik_indeks}</Text>
+                    </View>
+                  </View>
 
-              <View style={[styles.statusBadge, { backgroundColor: getStatusColor(food.durum) }]}>
-                <Text style={styles.statusText}>{food.durum_text}</Text>
-              </View>
-            </TouchableOpacity>
-          ))}
+                  <View style={[styles.statusBadge, { backgroundColor: getStatusColor(food.durum) }]}>
+                    <Text style={styles.statusText}>{food.durum_text}</Text>
+                  </View>
+                </TouchableOpacity>
+              );
+            })
+          )}
 
           <View style={styles.bottomPadding} />
         </ScrollView>
@@ -150,10 +223,55 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: '#666',
   },
+  filterWrapper: {
+    paddingTop: 12,
+    paddingBottom: 4,
+  },
+  filterScroll: {
+    paddingHorizontal: 15,
+  },
+  filterChip: {
+    backgroundColor: '#FFFFFF',
+    paddingVertical: 8,
+    paddingHorizontal: 14,
+    borderRadius: 20,
+    marginRight: 8,
+    borderWidth: 1,
+    borderColor: '#E0E0E0',
+  },
+  filterChipActive: {
+    backgroundColor: '#4CAF50',
+    borderColor: '#4CAF50',
+  },
+  filterText: {
+    fontSize: 13,
+    color: '#555',
+    fontWeight: '600',
+  },
+  filterTextActive: {
+    color: '#FFFFFF',
+  },
+  emptyCard: {
+    backgroundColor: '#FFFFFF',
+    padding: 24,
+    borderRadius: 15,
+    alignItems: 'center',
+  },
+  emptyText: {
+    fontSize: 14,
+    color: '#777',
+  },
+  favButton: {
+    marginLeft: 8,
+    padding: 2,
+  },
+  favIcon: {
+    fontSize: 20,
+  },
   content: {
     flex: 1,
     paddingHorizontal: 15,
-    paddingTop: 20,
+    paddingTop: 12,
   },
   foodCard: {
     backgroundColor: '#FFFFFF',

@@ -74,6 +74,42 @@ export const foodDatabase = [
     ],
     renk: '#FF9800'
   },
+  {
+    id: 'kiraz',
+    kategori: 'meyve',
+    isim: 'Kiraz',
+    seker_orani: '8.5g',
+    porsiyon: '1 porsiyon (100g / 12-15 adet)',
+    glisemik_indeks: 22,
+    glisemik_seviye: 'Çok Düşük',
+    durum: 'cok_uygun',
+    durum_text: 'Yüksek Derecede Uygundur',
+    aciklama: 'Glisemik indeksi en düşük meyvelerden biridir. İçerdiği antosiyaninler insülin duyarlılığını desteklemeye yardımcı olur.',
+    oneriler: [
+      'Günde 1 porsiyon (12-15 adet) güvenle tüketilebilir',
+      'Ana öğünlerden 2 saat sonra ara öğün olarak idealdir',
+      'Yanında birkaç adet badem ile kan şekeri dengesi daha da korunur'
+    ],
+    renk: '#C2185B'
+  },
+  {
+    id: 'karpuz',
+    kategori: 'meyve',
+    isim: 'Karpuz',
+    seker_orani: '9g',
+    porsiyon: '1 ince dilim (150g)',
+    glisemik_indeks: 76,
+    glisemik_seviye: 'Yüksek',
+    durum: 'sinirli',
+    durum_text: 'Çok Sınırlı Tüketilmeli',
+    aciklama: 'Karpuzun glisemik indeksi yüksektir ve kan şekerini hızlı yükseltebilir. Ancak su oranı yüksek olduğu için çok küçük porsiyonlarda, mutlaka protein (beyaz peynir gibi) eşliğinde tüketilmelidir.',
+    oneriler: [
+      'Tek başına değil, mutlaka beyaz peynir ile tüketin',
+      'Günde 1 ince dilimi geçmeyin',
+      'Aç karnına tüketmekten kaçının'
+    ],
+    renk: '#F44336'
+  },
 
   // SEBZELER
   {
@@ -130,6 +166,42 @@ export const foodDatabase = [
     ],
     renk: '#4CAF50'
   },
+  {
+    id: 'salatalik',
+    kategori: 'sebze',
+    isim: 'Salatalık',
+    seker_orani: '1.7g',
+    porsiyon: '1 orta boy (120g)',
+    glisemik_indeks: 15,
+    glisemik_seviye: 'Çok Düşük',
+    durum: 'cok_uygun',
+    durum_text: 'Mükemmel Şekilde Uygundur',
+    aciklama: 'Yüksek su ve lif içeriği sayesinde kan şekerini etkilemez. Öğünlerde tokluk hissini artırır ve hidrasyona destek olur.',
+    oneriler: [
+      'Her öğünde sınırsızca tüketilebilir',
+      'Ara öğünlerde yoğurt ile cacık olarak idealdir',
+      'Kabuğuyla tüketmek lif alımını artırır'
+    ],
+    renk: '#4CAF50'
+  },
+  {
+    id: 'domates',
+    kategori: 'sebze',
+    isim: 'Domates',
+    seker_orani: '2.6g',
+    porsiyon: '1 orta boy (120g)',
+    glisemik_indeks: 15,
+    glisemik_seviye: 'Çok Düşük',
+    durum: 'cok_uygun',
+    durum_text: 'Mükemmel Şekilde Uygundur',
+    aciklama: 'Likopen antioksidanı açısından çok zengindir ve kalp-damar sağlığını destekler. Düşük karbonhidrat ve düşük glisemik indeks yapısıyla diyabet dostudur.',
+    oneriler: [
+      'Kahvaltı ve salatalarda güvenle tüketilebilir',
+      'Domates suyu yerine taze domates tercih edilmeli',
+      'Zeytinyağı ile birlikte likopen emilimi artar'
+    ],
+    renk: '#E53935'
+  },
 
   // İÇECEKLER
   {
@@ -185,6 +257,60 @@ export const foodDatabase = [
       'Şekerli içecekler yerine her zaman su tercih edilmeli'
     ],
     renk: '#2196F3'
+  },
+  {
+    id: 'turk_kahvesi',
+    kategori: 'icecek',
+    isim: 'Şekersiz Türk Kahvesi',
+    seker_orani: '0g',
+    porsiyon: '1 fincan (70ml)',
+    glisemik_indeks: 0,
+    glisemik_seviye: 'Yok',
+    durum: 'cok_uygun',
+    durum_text: 'Şekersiz Olarak Uygundur',
+    aciklama: 'Sade (şekersiz) Türk kahvesi şeker ve karbonhidrat içermez. Antioksidan bakımından zengindir ve metabolizmayı destekler.',
+    oneriler: [
+      'Kesinlikle şekersiz (sade) hazırlanmalı',
+      'Günde 1-2 fincan tüketilebilir',
+      'Yanında şekerli lokum/çikolata yerine 1-2 adet badem tercih edin'
+    ],
+    renk: '#795548'
+  },
+  {
+    id: 'yesil_cay',
+    kategori: 'icecek',
+    isim: 'Şekersiz Yeşil Çay',
+    seker_orani: '0g',
+    porsiyon: '1 kupa (200ml)',
+    glisemik_indeks: 0,
+    glisemik_seviye: 'Yok',
+    durum: 'cok_uygun',
+    durum_text: 'Mükemmel Şekilde Uygundur',
+    aciklama: 'Kateşin antioksidanları sayesinde insülin duyarlılığını destekler. Sıfır şeker ve sıfır kalori içerir.',
+    oneriler: [
+      'Şekersiz olarak günde 2-3 fincan içilebilir',
+      'Limon dilimi ile lezzetlendirilebilir',
+      'Demir emilimini azaltmamak için yemekten 1 saat sonra için'
+    ],
+    renk: '#4CAF50'
+  },
+  {
+    id: 'gazli_icecek',
+    kategori: 'icecek',
+    isim: 'Şekerli Gazlı İçecek (Kola)',
+    seker_orani: '35g',
+    porsiyon: '1 kutu (330ml)',
+    glisemik_indeks: 63,
+    glisemik_seviye: 'Orta-Yüksek',
+    durum: 'uygun_degil',
+    durum_text: 'Kesinlikle Kaçınılmalıdır',
+    aciklama: 'Bir kutuda yaklaşık 8-9 küp şekere eşdeğer sıvı şeker bulunur. Lif içermediği için kan şekerini dakikalar içinde tehlikeli seviyelere çıkarır.',
+    oneriler: [
+      'Şeker hastaları kesinlikle tüketmemelidir',
+      'Alternatif olarak sade maden suyu veya ayran tercih edin',
+      'Yapay tatlandırıcılı versiyonlar da sık tüketilmemelidir'
+    ],
+    renk: '#F44336'
   },
 
   // YEMEKLER
@@ -259,6 +385,60 @@ export const foodDatabase = [
       'Kızartma ve soslu yemeklerden kaçınılmalı'
     ],
     renk: '#FFF9C4'
+  },
+  {
+    id: 'tam_bugday_ekmegi',
+    kategori: 'yemek',
+    isim: 'Tam Buğday Ekmeği',
+    seker_orani: '1.5g',
+    porsiyon: '1 ince dilim (25g)',
+    glisemik_indeks: 51,
+    glisemik_seviye: 'Düşük',
+    durum: 'uygun',
+    durum_text: 'Beyaz Ekmeğe Göre Uygundur',
+    aciklama: 'Beyaz ekmeğe göre çok daha fazla lif içerir ve kan şekerini daha yavaş yükseltir. Porsiyon kontrolü ile ana öğünlerde tüketilebilir.',
+    oneriler: [
+      'Öğünde 1-2 ince dilimi geçmeyin',
+      'Beyaz ekmek yerine tam buğday veya çavdar tercih edin',
+      'Protein ve sebze ile birlikte tüketmek glisemik yanıtı düşürür'
+    ],
+    renk: '#8BC34A'
+  },
+  {
+    id: 'izgara_somon',
+    kategori: 'yemek',
+    isim: 'Izgara Somon / Balık',
+    seker_orani: '0g',
+    porsiyon: '1 porsiyon (150g)',
+    glisemik_indeks: 0,
+    glisemik_seviye: 'Yok',
+    durum: 'cok_uygun',
+    durum_text: 'Mükemmel Şekilde Uygundur',
+    aciklama: 'Omega-3 yağ asitleri ve kaliteli protein içerir. Şeker ve karbonhidrat içermez, kan şekerini yükseltmez ve kalp-damar sağlığını korur.',
+    oneriler: [
+      'Haftada en az 2 kez tüketilmesi önerilir',
+      'Kızartma yerine fırın veya ızgara tercih edilmeli',
+      'Yanında bol yeşillik salata ile servis edilmeli'
+    ],
+    renk: '#4CAF50'
+  },
+  {
+    id: 'kuru_fasulye',
+    kategori: 'yemek',
+    isim: 'Kuru Fasulye Yemeği',
+    seker_orani: '1.5g',
+    porsiyon: '1 kase (150g)',
+    glisemik_indeks: 29,
+    glisemik_seviye: 'Çok Düşük',
+    durum: 'cok_uygun',
+    durum_text: 'Yüksek Lifli - Çok Uygundur',
+    aciklama: 'Çözünür lif ve bitkisel protein açısından çok zengindir. Kan şekerini yavaş yükseltir ve uzun süre tokluk sağlar.',
+    oneriler: [
+      'Yanında beyaz pirinç yerine bulgur pilavı veya salata tercih edin',
+      'Haftada 2-3 kez ana öğün olarak tüketilebilir',
+      'Az yağlı ve salçasız/az salçalı pişirilmesi önerilir'
+    ],
+    renk: '#4CAF50'
   }
 ];
 

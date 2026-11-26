@@ -2,13 +2,32 @@ import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
+  TouchableOpacity,
   StyleSheet,
   ScrollView,
   StatusBar,
   ActivityIndicator,
 } from 'react-native';
 import { useLocalSearchParams, Stack } from 'expo-router';
-import { getFoodById } from '../data/storageHelper';
+import { getFoodById, getFavoriteIds, toggleFavoriteFood } from '../data/storageHelper';
+
+const PORTION_MULTIPLIERS = [0.5, 1, 1.5, 2];
+
+const formatScaledSugar = (sekerStr, multiplier) => {
+  if (!sekerStr) return '-';
+  const rangeMatch = sekerStr.match(/([\d.]+)\s*-\s*([\d.]+)/);
+  if (rangeMatch) {
+    const low = +(parseFloat(rangeMatch[1]) * multiplier).toFixed(1);
+    const high = +(parseFloat(rangeMatch[2]) * multiplier).toFixed(1);
+    return `${low}-${high}g`;
+  }
+  const singleMatch = sekerStr.match(/([\d.]+)/);
+  if (singleMatch) {
+    const val = +(parseFloat(singleMatch[1]) * multiplier).toFixed(1);
+    return `${val}g`;
+  }
+  return sekerStr;
+};
 
 export default function DetailScreen() {
   const params = useLocalSearchParams();
@@ -16,15 +35,26 @@ export default function DetailScreen() {
 
   const [food, setFood] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [isFavorite, setIsFavorite] = useState(false);
+  const [multiplier, setMultiplier] = useState(1);
 
   useEffect(() => {
     loadFood();
   }, [foodId]);
 
   const loadFood = async () => {
-    const loadedFood = await getFoodById(foodId);
+    const [loadedFood, favIds] = await Promise.all([
+      getFoodById(foodId),
+      getFavoriteIds(),
+    ]);
     setFood(loadedFood);
+    setIsFavorite(favIds.includes(foodId));
     setLoading(false);
+  };
+
+  const handleToggleFavorite = async () => {
+    const result = await toggleFavoriteFood(foodId);
+    setIsFavorite(result.isFavorite);
   };
 
   if (loading) {
@@ -84,6 +114,15 @@ export default function DetailScreen() {
           <View style={styles.header}>
             <Text style={styles.foodName}>{food.isim}</Text>
             <Text style={styles.portion}>{food.porsiyon}</Text>
+            <TouchableOpacity
+              style={[styles.favoriteButton, isFavorite && styles.favoriteButtonActive]}
+              onPress={handleToggleFavorite}
+              activeOpacity={0.75}
+            >
+              <Text style={styles.favoriteButtonText}>
+                {isFavorite ? '❤️ Favorilerimde' : '🤍 Favorilere Ekle'}
+              </Text>
+            </TouchableOpacity>
           </View>
 
           {/* Durum Kartı */}
@@ -110,6 +149,36 @@ export default function DetailScreen() {
                   <Text style={styles.giBadgeText}>{food.glisemik_seviye}</Text>
                 </View>
               </View>
+            </View>
+          </View>
+
+          {/* Porsiyon Hesaplayıcı */}
+          <View style={styles.card}>
+            <Text style={styles.cardTitle}>⚖️ Porsiyon Hesaplayıcı</Text>
+            <View style={styles.multiplierRow}>
+              {PORTION_MULTIPLIERS.map((m) => {
+                const active = multiplier === m;
+                return (
+                  <TouchableOpacity
+                    key={m}
+                    style={[styles.multiplierBtn, active && styles.multiplierBtnActive]}
+                    onPress={() => setMultiplier(m)}
+                    activeOpacity={0.75}
+                  >
+                    <Text style={[styles.multiplierText, active && styles.multiplierTextActive]}>
+                      {m}x
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+            <View style={styles.portionResultBox}>
+              <Text style={styles.portionResultLabel}>
+                {multiplier}x Porsiyon Tahmini Şeker:
+              </Text>
+              <Text style={styles.portionResultValue}>
+                {formatScaledSugar(food.seker_orani, multiplier)}
+              </Text>
             </View>
           </View>
 
@@ -171,6 +240,69 @@ const styles = StyleSheet.create({
   portion: {
     fontSize: 14,
     color: '#999',
+  },
+  favoriteButton: {
+    marginTop: 12,
+    paddingVertical: 8,
+    paddingHorizontal: 16,
+    borderRadius: 20,
+    backgroundColor: '#F5F5F5',
+    borderWidth: 1,
+    borderColor: '#E0E0E0',
+  },
+  favoriteButtonActive: {
+    backgroundColor: '#FFEBEE',
+    borderColor: '#EF9A9A',
+  },
+  favoriteButtonText: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#333',
+  },
+  multiplierRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 14,
+  },
+  multiplierBtn: {
+    flex: 1,
+    paddingVertical: 10,
+    marginHorizontal: 4,
+    borderRadius: 10,
+    backgroundColor: '#F5F5F5',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#E0E0E0',
+  },
+  multiplierBtnActive: {
+    backgroundColor: '#4CAF50',
+    borderColor: '#4CAF50',
+  },
+  multiplierText: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#555',
+  },
+  multiplierTextActive: {
+    color: '#FFFFFF',
+  },
+  portionResultBox: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    backgroundColor: '#E8F5E9',
+    padding: 12,
+    borderRadius: 10,
+  },
+  portionResultLabel: {
+    fontSize: 14,
+    color: '#2E7D32',
+    fontWeight: '600',
+  },
+  portionResultValue: {
+    fontSize: 18,
+    color: '#1B5E20',
+    fontWeight: 'bold',
   },
   statusCard: {
     margin: 15,
